@@ -1,7 +1,7 @@
 pkgname=niri-lexiaoyao
-pkgver=26.04.r2787.g701944a6
+pkgver=26.04.r3184.gf48a121b
 pkgrel=1
-pkgdesc='Niri custom compositor (Lexiaoyao, modified build 701944a6)'
+pkgdesc='Niri custom compositor (Lexiaoyao, modified build f48a121b)'
 arch=(x86_64)
 license=(GPL-3.0-or-later MIT)
 depends=(cairo glib2 glibc libgcc libinput libpipewire libxkbcommon mesa pango pixman seatd systemd-libs wayland)
@@ -9,9 +9,9 @@ makedepends=(rust clang pkgconf)
 checkdepends=(ttf-dejavu)
 options=(!debug !lto)
 _compat=libdisplay-info-0.3.0-1-x86_64.pkg.tar.zst
-source=(niri-701944a6.tar.gz "https://archive.archlinux.org/packages/l/libdisplay-info/$_compat")
+source=(niri-f48a121b.tar.gz "https://archive.archlinux.org/packages/l/libdisplay-info/$_compat")
 noextract=("$_compat")
-sha256sums=(8b67654d4cc81bab5717069edd20cbe11fe4acdf3c848d7b9298277728a2992d 07ab1479ec5e70aea174e2d0e340bd9364b507ed74f2df3bfd51b3c6f40e5787)
+sha256sums=(da2f8b5866c12760c1231832fcd4f53a1e99eeedf6276755cbd0b822882b9865 07ab1479ec5e70aea174e2d0e340bd9364b507ed74f2df3bfd51b3c6f40e5787)
 _env() {
  local compat="$srcdir/compat"
  mkdir -p "$compat"
@@ -22,8 +22,9 @@ _env() {
  printf '%s\n' '#!/bin/sh' 'exec /usr/bin/cc -L"$NIRI_COMPAT" "$@"' > "$compat/linker"
  chmod 755 "$compat/linker"
  export NIRI_COMPAT="$compat/usr/lib" CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER="$compat/linker"
- export NIRI_BUILD_COMMIT=701944a6-lexiaoyao CARGO_BUILD_JOBS=4 CARGO_PROFILE_TEST_DEBUG=0
+ export NIRI_BUILD_COMMIT=f48a121b-lexiaoyao CARGO_BUILD_JOBS=4 CARGO_PROFILE_TEST_DEBUG=0
  export RUSTFLAGS='-C target-cpu=x86-64 --remap-path-prefix=/build=/usr/src/niri'
+ if [[ $HOME != / ]]; then export RUSTFLAGS="$RUSTFLAGS --remap-path-prefix=$HOME=/usr/src/niri"; fi
  if [[ -d /build/cargo ]]; then export CARGO_HOME=/build/cargo CARGO_NET_OFFLINE=true; fi
 }
 build() { cd project; _env; cargo rustc --locked --release -p niri --bin niri -- -C link-arg=-Wl,-rpath,/usr/lib/niri-lexiaoyao; readelf -d target/release/niri | grep -F 'Shared library: [libdisplay-info.so.3]'; }
